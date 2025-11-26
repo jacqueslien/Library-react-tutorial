@@ -1,10 +1,66 @@
-import './App.css';
+import "./App.css";
+import Footer from "./components/Footer";
+import Nav from "./components/Nav";
+import { BrowserRouter as Router, Switch, Route } from "react-router-dom";
+import Home from "./Pages/Home";
+import Books from "./Pages/Books";
+import { books } from "./data";
+import BookInfo from "./Pages/BookInfo";
+import Cart from "./Pages/Cart";
+import React, { useEffect, useState } from "react";
 
 function App() {
+  const [cart, setCart] = useState([]);
+
+  function addToCart(book) {
+    setCart([...cart, { ...book, quantity: 1 }]);
+  }
+
+  function changeQuantity(book, quantity) {
+    setCart(
+      cart.map((item) =>
+        item.id === book.id
+          ? { ...item, quantity: +quantity }
+          : item
+      )
+    );
+  }
+
+  function removeItem(item) {
+    setCart(
+      cart.filter((book) =>
+        book.id !== item.id
+      )
+    );
+  }
+
+  function numberOfItems (){
+    let number = 0;
+    cart.forEach(item => {
+      number += item.quantity;
+    });
+    return number;
+  }
+
+
+  useEffect(() => {
+    console.log(cart);
+  }, [cart]);
+
+
   return (
-    <div className="App">
-      Test
-    </div>
+    <Router>
+      <div className="App">
+        <Nav numberOfItems={numberOfItems()} />
+        <Switch>
+          <Route path="/" exact component={Home} />
+          <Route path="/books" exact render={() => <Books books={books} />} />
+          <Route path="/books/:id" render={() => <BookInfo books={books} addToCart={addToCart} cart={cart} />} />
+          <Route path="/cart" render={() => <Cart cart={cart} books={books} changeQuantity={changeQuantity} removeItem={removeItem}/>} />
+        </Switch>
+        <Footer />
+      </div>
+    </Router>
   );
 }
 
